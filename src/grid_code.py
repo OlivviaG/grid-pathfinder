@@ -1,10 +1,8 @@
 import random
 
 # the code for creating the grid ! 
-
 rows = 10
 cols = 10
-
 start = (0,0)
 end = (9,9)
 
@@ -46,3 +44,35 @@ if __name__ == "__main__":
     obstacles = make_obstacles(rows, cols, num_obstacles)
     grid = place_obstacles(grid, obstacles)
     print_grid(grid)
+
+
+
+
+# now onto the pathfinding algorithm !
+
+# start at S 
+# look at neighbors (up, down, left, right)
+# if neighbour isn't wall or visited, add it to the queue 
+# keep track of how you got to each cell so you can reconstruct the path at the end
+# if neighbour is E, stop and reconstruct the path
+
+from collection import deque
+
+def BFS(grid, start, end): 
+    queue = deque([start])
+    visited = set()
+    came_from = {}
+    
+    while queue != 0:
+        current = queue.popleft()
+        if current == end:
+            return reconstruct_path(current)
+        
+        visited.add(current)
+        
+        for neighbor in get_neighbors(current):
+            if neighbor not in visited and grid[neighbor[0]][neighbor[1]] != "#":
+                queue.append(neighbor)
+                visited.add(neighbor)
+                # keep track of how we got to this neighbor for path reconstruction
+                came_from[neighbor] = current
