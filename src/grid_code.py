@@ -56,23 +56,43 @@ if __name__ == "__main__":
 # keep track of how you got to each cell so you can reconstruct the path at the end
 # if neighbour is E, stop and reconstruct the path
 
-from collection import deque
+from collections import deque
+
+def reconstruct_path(came_from, current):
+    total_path = [current]
+    while current in came_from:
+        current = came_from[current]
+        total_path.append(current)
+    return total_path[::-1]  # reverse the path to get it from start to end
+
+def get_neighbors(position, rows, cols):
+    r, c = position
+    neighbors = [(r-1, c), (r+1, c), (r, c-1), (r, c+1)]
+    return [(r, c) for (r, c) in neighbors if 0 <= r < rows and 0 <= c < cols]
 
 def BFS(grid, start, end): 
     queue = deque([start])
     visited = set()
     came_from = {}
     
-    while queue != 0:
+    while queue:
         current = queue.popleft()
         if current == end:
-            return reconstruct_path(current)
+            return reconstruct_path(came_from, end)
         
         visited.add(current)
         
-        for neighbor in get_neighbors(current):
+        for neighbor in get_neighbors(current, rows, cols):
             if neighbor not in visited and grid[neighbor[0]][neighbor[1]] != "#":
                 queue.append(neighbor)
                 visited.add(neighbor)
                 # keep track of how we got to this neighbor for path reconstruction
                 came_from[neighbor] = current
+
+
+path = BFS(grid, start, end)
+if path:
+    print(f"\nPath found! Length: {len(path)}")
+    print(path)
+else:
+    print("No path found!")
